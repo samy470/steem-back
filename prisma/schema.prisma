@@ -1,0 +1,74 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+  importFileExtension  = "ts"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Game {
+  id           Int            @id @default(autoincrement())
+  name         String
+  publisher    String
+  image        String   @default("")
+  heroimage    String   @default("") @map("heroimage")
+  price        String
+  discount     Int?
+  rating       Decimal  @default(0) @db.Decimal(2, 1)
+  reviews      Int      @default(0)
+  platforms    String[] @default(["windows"])
+  trending     Boolean  @default(false)
+  details      String   @default("")
+  category String
+  size         String   @default("")
+  requirements String   @default("")
+  wishlist     WishlistItem[]
+  orderItems   OrderItem[]
+
+  @@map("games")
+}
+
+model User {
+  id       Int            @id @default(autoincrement())
+  username String         @unique
+  email    String         @unique
+  password String
+  role     String
+  wishlist WishlistItem[]
+  orders   Order[]
+  status         String  @default("active")
+
+  @@map("users")
+}
+
+model WishlistItem {
+  userId    Int
+  gameId    Int
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  game      Game     @relation(fields: [gameId], references: [id], onDelete: Cascade)
+
+  @@id([userId, gameId])
+}
+
+model Order {
+  id        Int         @id @default(autoincrement())
+  userId    Int
+  total     Int
+  status    String      @default("completed")
+  createdAt DateTime    @default(now())
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items     OrderItem[]
+}
+
+model OrderItem {
+  id       Int   @id @default(autoincrement())
+  orderId  Int
+  gameId   Int
+  price    Int
+  quantity Int
+  order    Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  game     Game  @relation(fields: [gameId], references: [id])
+}
